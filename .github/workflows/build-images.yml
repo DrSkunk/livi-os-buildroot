@@ -139,6 +139,8 @@ jobs:
             buildroot-ccache-${{ runner.os }}-${{ matrix.board }}-
 
       - name: Download and validate LIVI AppImage
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: make fetch-livi
 
       - name: Build image

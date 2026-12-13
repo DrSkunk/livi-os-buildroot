@@ -6,7 +6,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin"
 ln -s "$root/support" "$tmp/support"
-unset LIVI_CHANNEL LIVI_REPO
+unset GH_TOKEN LIVI_CHANNEL LIVI_REPO
 
 cat > "$tmp/bin/curl" <<'EOF'
 #!/bin/sh
@@ -17,6 +17,13 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     https://*) url="$1" ;;
     -o) shift; output="$1" ;;
+    -H)
+      shift
+      if [ "$1" = @- ]; then
+        IFS= read -r header
+        printf '%s: %s\n' "$url" "$header" >> "$FETCH_LOG.auth"
+      fi
+      ;;
   esac
   shift
 done
@@ -38,6 +45,7 @@ check_release() {
   expected_status="$2"
   shift 2
   : > "$FETCH_LOG"
+  : > "$FETCH_LOG.auth"
   status=0
   (cd "$tmp" && "$@") > "$tmp/output" 2>&1 || status="$?"
   if [ "$status" -ne "$expected_status" ]; then
@@ -63,5 +71,10 @@ check_release "$api/tags/v10.3.0" 42 "$root/support/fetch-livi" DrSkunk/LIVI v10
 check_release "$api/tags/v10.3.0" 2 make -s -f "$root/Makefile" fetch-livi LIVI_CHANNEL=v10.3.0
 check_release 'https://api.github.com/repos/example/LIVI/releases/tags/nightly' 42 \
   "$root/support/fetch-livi" example/LIVI
+test ! -s "$FETCH_LOG.auth"
+
+check_release "$api/tags/nightly" 2 env GH_TOKEN=test-token make -s -f "$root/Makefile" fetch-livi
+printf '%s: Authorization: Bearer test-token\n' "$api/tags/nightly" > "$tmp/expected-auth"
+diff -u "$tmp/expected-auth" "$FETCH_LOG.auth"
 
 echo "fetch-livi release selection tests passed"

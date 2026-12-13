@@ -19,7 +19,12 @@ esac
 tmp_json="$(mktemp)"
 tmp_image="$(mktemp)"
 trap 'rm -f "$tmp_json" "$tmp_image"' EXIT
-curl -fsSL -H 'Accept: application/vnd.github+json' "$api" -o "$tmp_json"
+set -- -fsSL -H 'Accept: application/vnd.github+json' "$api" -o "$tmp_json"
+if [ -n "${GH_TOKEN:-}" ]; then
+  printf 'Authorization: Bearer %s\n' "$GH_TOKEN" | curl "$@" -H @-
+else
+  curl "$@"
+fi
 url="$(sed -En 's/.*"browser_download_url": *"([^"]*(arm64|aarch64)\.AppImage)".*/\1/p' "$tmp_json" | head -1)"
 [ -n "$url" ] || { echo "No ARM64 AppImage in $channel release of $repo" >&2; exit 1; }
 

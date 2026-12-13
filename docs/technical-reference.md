@@ -85,8 +85,10 @@ run `make check-livi`, then `make pi4` or `make pi5`. Outputs are under
 `output/<board>/images/`.
 
 `make fetch-livi` downloads a selected release and records its SHA-256, but
-does not make an incompatible AppImage usable. `make check-livi` validates the
-API-2 payload. If the selected release fails, supply the compatible AppImage
+does not make an incompatible AppImage usable. If `GH_TOKEN` is set, the fetch
+uses it for the GitHub release API request, not the AppImage download.
+`make check-livi` validates the API-2 payload. If the selected release fails,
+supply the compatible AppImage
 and `.sha256` sidecar in `artifacts/`. Archive the exact pair for reproducible
 releases. Use a fresh output tree when migrating from Electron; incremental
 Buildroot builds retain removed packages. `LIVI_CARPIHAT=0` builds for USB-C
