@@ -167,6 +167,14 @@ The service's claim/start/teardown switches run as root through systemd;
 they are not general sudo permissions. The existing persistent, root-owned
 systemd and NetworkManager configuration mounts support these operations.
 
+The AP needs `hostapd`, `iw` and `rfkill`, but not dnsmasq: the helper serves
+DHCP itself, and phone traffic runs through LIVI's userspace network stack
+instead of TUN/TAP. **Share Internet** (Wi-Fi or Ethernet settings) is done by
+the same root helper: it loads an `inet livi_gateway` NAT table with `nft` and
+turns on IPv4 forwarding for the AP and uplink interfaces. The image therefore
+ships `nftables`, and the kernel's nf_tables NAT/masquerade modules come from
+the Raspberry Pi defconfig. No extra sudo grant is involved.
+
 ## NetworkManager client access
 
 The optional **Settings → System → Network** page uses the immutable

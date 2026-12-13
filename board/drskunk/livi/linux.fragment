@@ -53,6 +53,8 @@ CONFIG_USB_USBNET=y
 CONFIG_USB_NET_CDCETHER=y
 CONFIG_USB_NET_CDC_NCM=y
 CONFIG_USB_IPHETH=m
+# Phone networking uses an in-app userspace stack, not TUN/TAP.
+# CONFIG_TUN is not set
 CONFIG_I2C=y
 CONFIG_I2C_CHARDEV=y
 CONFIG_GPIO_CDEV=y
